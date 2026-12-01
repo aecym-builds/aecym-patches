@@ -16,7 +16,7 @@ object Constants {
         name = "Google Photos",
         packageName = "com.google.android.apps.photos",
         // Google blue, only used as the tile colour in Morphe Manager.
-        appIconColor = 0xFF4285F4.toInt(),
+        appIconColor = 0x4285F4,
         targets = listOf(
             AppTarget(version = "8.2.1.1030128190"),
             AppTarget(version = null, isExperimental = true),

@@ -13,12 +13,13 @@
   - `docs/REVERSE-ENGINEERING.md`, `docs/ACCOUNT-OPT-OUT.md`.
 - CI workflow `.github/workflows/gphotos.yml` builds the bundle with the workflow's built-in
   `GITHUB_TOKEN` (`packages: read`) — **no personal PAT is needed**.
-- Build verified: run 46663927352 succeeded, release `gphotos-1` publishes `patches.mpp`
-  (41,620 bytes): https://github.com/aecym-builds/aecym-patches/releases/tag/gphotos-1
+- Build verified twice: runs 46663927352 and 46668501613 both succeeded. Latest pre-release is
+  `gphotos-2` (`patches.mpp`, 41,620 bytes):
+  https://github.com/aecym-builds/aecym-patches/releases/tag/gphotos-2
 
 ## Next (exact next step)
 
-1. Download `patches.mpp` from the `gphotos-1` pre-release.
+1. Download `patches.mpp` from the `gphotos-2` pre-release.
 2. In Morphe Manager: load the Google Photos `8.2.1.1030128190` (versionCode `52721946`) APK,
    tick **Account opt-out**, type the emails to remove separated by commas, patch, sign, install.
 3. Check: removed emails do not appear in the account picker / Back up & sync; microG still lists

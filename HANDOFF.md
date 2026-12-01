@@ -14,8 +14,10 @@
 - CI workflow `.github/workflows/gphotos.yml` builds the bundle with the workflow's built-in
   `GITHUB_TOKEN` (`packages: read`) — **no personal PAT is needed**.
 - The separate `gphotos-*` releases and workflow were deleted. The patch is now part of the main
-  bundle: workflow `.github/workflows/bundle-15.yml`, release `bundle-15`, and root
-  `patches-bundle.json` points to it.
+  bundle: workflow `.github/workflows/bundle-15.yml`, release **`bundle-15`**
+  (`patches-1.0.0.mpp`, 570,318 bytes, verified to contain `AccountOptOutPatchKt` and
+  `extensions/photos-account.mpe` alongside the Muse/Reddit patches). Root `patches-bundle.json`
+  now points to version 1.0.15 / `bundle-15`.
 
 ## Next (exact next step)
 

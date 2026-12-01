@@ -15,7 +15,7 @@
   `GITHUB_TOKEN` (`packages: read`) — **no personal PAT is needed**.
 - The separate `gphotos-*` releases and workflow were deleted. The patch is now part of the main
   bundle: workflow `.github/workflows/bundle-16.yml`, release **`bundle-16`**
-  (`patches-1.0.0.mpp`, 570,318 bytes, verified to contain `AccountOptOutPatchKt` and
+  (`patches-1.0.0.mpp`, 570,303 bytes, verified to contain `AccountOptOutPatchKt` and
   `extensions/photos-account.mpe` alongside the Muse/Reddit patches). Root `patches-bundle.json`
   now points to version 1.0.16 / `bundle-16`.
 
@@ -33,13 +33,13 @@
 ## How to build / test
 
 ```bash
-gh workflow run bundle-15.yml
-# the workflow publishes bundle-15 and updates patches-bundle.json
+gh workflow run bundle-16.yml
+# the workflow publishes bundle-16 and updates patches-bundle.json
 # -> patches/build/libs/patches.mpp
 ```
 
 In GitHub Actions: push to `main` touching `photos-source/**` or `.github/workflows/bundle-16.yml`,
-or run `Build Aecym Patches 16` manually. It republishes `bundle-15` and commits the updated
+or run `Build Aecym Patches 16` manually. It republishes `bundle-16` and commits the updated
 `patches-bundle.json`.
 
 ## Blockers / unknowns

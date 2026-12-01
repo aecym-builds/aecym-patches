@@ -4,7 +4,7 @@
 
 - Repo `aecym-builds/aecym-patches` is reachable again (the earlier 404 was a typo in the owner
   name: `aeycm-builds` instead of `aecym-builds`).
-- Google Photos patch source added at `gphotos-account-optout/`:
+- Google Photos patch source added at `photos-source/`:
   - `patches/.../photos/account/AccountOptOutPatch.kt` — patch + two injections.
   - `patches/.../photos/account/Fingerprints.kt` — exact class/method keys for 8.2.1 plus
     instruction-shape sanity filters.
@@ -13,13 +13,15 @@
   - `docs/REVERSE-ENGINEERING.md`, `docs/ACCOUNT-OPT-OUT.md`.
 - CI workflow `.github/workflows/gphotos.yml` builds the bundle with the workflow's built-in
   `GITHUB_TOKEN` (`packages: read`) — **no personal PAT is needed**.
-- Build verified twice: runs 46663927352 and 46668501613 both succeeded. Latest pre-release is
-  `gphotos-2` (`patches.mpp`, 41,620 bytes):
-  https://github.com/aecym-builds/aecym-patches/releases/tag/gphotos-2
+- The separate `gphotos-*` releases and workflow were deleted. The patch is now part of the main
+  bundle: workflow `.github/workflows/bundle-15.yml`, release `bundle-15`, and root
+  `patches-bundle.json` points to it.
 
 ## Next (exact next step)
 
-1. Download `patches.mpp` from the `gphotos-2` pre-release.
+1. In Morphe Manager, refresh the repository source `aecym-builds/aecym-patches`, then select
+   Google Photos 8.2.1 and tick **Account opt-out**. Alternatively download
+   `patches-1.0.0.mpp` from the `bundle-15` release.
 2. In Morphe Manager: load the Google Photos `8.2.1.1030128190` (versionCode `52721946`) APK,
    tick **Account opt-out**, type the emails to remove separated by commas, patch, sign, install.
 3. Check: removed emails do not appear in the account picker / Back up & sync; microG still lists
@@ -29,14 +31,14 @@
 ## How to build / test
 
 ```bash
-cd gphotos-account-optout
-./gradlew :patches:buildAndroid
+gh workflow run bundle-15.yml
+# the workflow publishes bundle-15 and updates patches-bundle.json
 # -> patches/build/libs/patches.mpp
 ```
 
-In GitHub Actions: push to `main` touching `gphotos-account-optout/**`, or run the
-`Build Google Photos account opt-out` workflow manually. Every run publishes a new pre-release
-`gphotos-<run number>`.
+In GitHub Actions: push to `main` touching `photos-source/**` or `.github/workflows/bundle-15.yml`,
+or run `Build Aecym Patches 15` manually. It republishes `bundle-15` and commits the updated
+`patches-bundle.json`.
 
 ## Blockers / unknowns
 

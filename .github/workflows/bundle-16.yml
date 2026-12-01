@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - '.github/workflows/bundle-16.yml'
-      - 'photos-source/**'
 permissions:
   contents: write
   packages: read
@@ -202,15 +201,6 @@ jobs:
           "$D8" --release --min-api 26 --lib "$ANDROID_JAR" --classpath b0-stub --output b0-dex b0-ext.jar
           cp b0-dex/classes.dex $P/src/main/resources/extensions/extension.mpe
           test -s $P/src/main/resources/extensions/extension.mpe
-      - name: Add Google Photos account opt-out patch
-        run: |
-          set -e
-          P=build-source/muse-glass-navbar/patches
-          mkdir -p $P/src/main/kotlin/app/aecym/patches/photos/account $P/src/main/kotlin/app/aecym/patches/shared $P/src/main/resources/extensions
-          cp photos-source/kotlin/app/aecym/patches/photos/account/*.kt $P/src/main/kotlin/app/aecym/patches/photos/account/
-          cp photos-source/kotlin/app/aecym/patches/shared/*.kt $P/src/main/kotlin/app/aecym/patches/shared/
-          cp photos-source/resources/extensions/photos-account.mpe $P/src/main/resources/extensions/photos-account.mpe
-          test -s $P/src/main/resources/extensions/photos-account.mpe
       - name: Remove bin0culars patches that Morphe Patches already provides
         run: |
           set -e
@@ -235,7 +225,7 @@ jobs:
         run: |
           M=$(find build-source/muse-glass-navbar/patches/build/libs -name '*.mpp' -type f)
           unzip -l "$M" | awk '{print $4}' > mpp-list.txt
-          for k in glassnav contenttypefilter subredditcreate nsfwblocker AccountOptOutPatchKt photos-account.mpe; do grep -q "$k" mpp-list.txt || { echo "MISSING $k"; exit 1; }; done
+          for k in glassnav contenttypefilter subredditcreate nsfwblocker; do grep -q "$k" mpp-list.txt || { echo "MISSING $k"; exit 1; }; done
           for g in samesubredditmedia anonymousbrowsing collapseall statusbar hometabs postpanel tabletgrid videospeed fullscreenreply hidepost automod commentlines backtoexit downloadall sharecontent videoswipe; do if grep -q "bin0culars/patches/reddit/.*/$g/" mpp-list.txt; then echo "STILL PRESENT $g"; exit 1; fi; done
           grep -c . mpp-list.txt
       - name: Publish release and point the existing source at it
@@ -243,24 +233,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp build-source/muse-glass-navbar/patches/build/libs/*.mpp /tmp/patches-1.0.0.mpp
-          if gh release view bundle-16 >/dev/null 2>&1; then
-            gh release upload bundle-16 /tmp/patches-1.0.0.mpp --clobber
+          if gh release view bundle-17 >/dev/null 2>&1; then
+            gh release upload bundle-17 /tmp/patches-1.0.0.mpp --clobber
           else
-          gh release create bundle-16 /tmp/patches-1.0.0.mpp --title "Aecym Patches 16" --notes "Everything in bundle 15. The Photos opt-out is now offered for both APK and APKM sources and can be selected together with Loki Patches (same 8.2.1 target). Built but not device-tested. No APK included."
+          gh release create bundle-17 /tmp/patches-1.0.0.mpp --title "Aecym Patches 17" --notes "Everything in bundle 16 minus the Google Photos account opt-out, which was removed. Muse and Reddit patches only. No APK included."
           fi
           python3 - <<'PY'
           import json, datetime
           d = {
-              "version": "1.0.16",
-              "download_url": "https://github.com/aecym-builds/aecym-patches/releases/download/bundle-16/patches-1.0.0.mpp",
+              "version": "1.0.17",
+              "download_url": "https://github.com/aecym-builds/aecym-patches/releases/download/bundle-17/patches-1.0.0.mpp",
               "created_at": datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S'),
-              "description": "Aecym Patches: Muse account switcher and floating bottom bar, Reddit NSFW blocker, bin0culars Glass navigation bar / Content-type filter / Create button, plus Google Photos account opt-out (8.2.1.1030128190 only). No true backdrop blur.",
-              "page_url": "https://github.com/aecym-builds/aecym-patches/releases/tag/bundle-16",
+              "description": "Aecym Patches: Muse account switcher and floating bottom bar, Reddit NSFW blocker, bin0culars Glass navigation bar / Content-type filter / Create button. No true backdrop blur.",
+              "page_url": "https://github.com/aecym-builds/aecym-patches/releases/tag/bundle-17",
           }
           open('patches-bundle.json', 'w').write(json.dumps(d, indent=1) + '\n')
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add patches-bundle.json README.md
-          git commit -m "Publish Aecym Patches 16 for multi-source use"
+          git commit -m "Publish Aecym Patches 17 without the Google Photos patch"
           git push origin HEAD:main

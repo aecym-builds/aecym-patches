@@ -71,3 +71,18 @@ the official Morphe Reddit patches.
 
 Not device-tested. Every fingerprint anchor was checked against the 2026.47.0 APK's code, but the
 patcher itself has not been run on it.
+
+## Google Photos — account opt-out
+
+Morphe bundle in `gphotos-account-optout/`, built by the `Build Google Photos account opt-out`
+workflow and published as a `gphotos-<run>` pre-release.
+
+Target: Google Photos `8.2.1.1030128190` (versionCode `52721946`) only.
+
+The patch adds a **Accounts to remove from Photos** option in Morphe. List the Google account
+emails you do not want Photos to use, separated by commas. Those accounts disappear from Photos'
+account picker and backup screen, while staying signed in to microG and to every other app.
+
+Two `AccountManager.getAccountsByType("com.google")` call sites are filtered inside the app process.
+The removal is fail-open: if no account matches, nothing is removed. Analysis:
+[gphotos-account-optout/docs/REVERSE-ENGINEERING.md](gphotos-account-optout/docs/REVERSE-ENGINEERING.md).

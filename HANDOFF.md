@@ -1,0 +1,63 @@
+# Handoff — Aecym Patches
+
+## Done
+
+- Repo `aecym-builds/aecym-patches` is reachable again (the earlier 404 was a typo in the owner
+  name: `aeycm-builds` instead of `aecym-builds`).
+- Google Photos patch source added at `gphotos-account-optout/`:
+  - `patches/.../photos/account/AccountOptOutPatch.kt` — patch + two injections.
+  - `patches/.../photos/account/Fingerprints.kt` — exact class/method keys for 8.2.1 plus
+    instruction-shape sanity filters.
+  - `extensions/extension/.../AccountPolicy.java` — removes listed accounts from the array
+    returned by `AccountManager.getAccountsByType("com.google")`.
+  - `docs/REVERSE-ENGINEERING.md`, `docs/ACCOUNT-OPT-OUT.md`.
+- CI workflow `.github/workflows/gphotos.yml` builds the bundle with the workflow's built-in
+  `GITHUB_TOKEN` (`packages: read`) — **no personal PAT is needed**.
+- Build verified: run 46663927352 succeeded, release `gphotos-1` publishes `patches.mpp`
+  (41,620 bytes): https://github.com/aecym-builds/aecym-patches/releases/tag/gphotos-1
+
+## Next (exact next step)
+
+1. Download `patches.mpp` from the `gphotos-1` pre-release.
+2. In Morphe Manager: load the Google Photos `8.2.1.1030128190` (versionCode `52721946`) APK,
+   tick **Account opt-out**, type the emails to remove separated by commas, patch, sign, install.
+3. Check: removed emails do not appear in the account picker / Back up & sync; microG still lists
+   them; other apps still work.
+4. Report which part fails (filtering, signing, or backup continuing to upload).
+
+## How to build / test
+
+```bash
+cd gphotos-account-optout
+./gradlew :patches:buildAndroid
+# -> patches/build/libs/patches.mpp
+```
+
+In GitHub Actions: push to `main` touching `gphotos-account-optout/**`, or run the
+`Build Google Photos account opt-out` workflow manually. Every run publishes a new pre-release
+`gphotos-<run number>`.
+
+## Blockers / unknowns
+
+- **Not device-tested.** No device or APK patching in this environment.
+- **No in-app UI.** Removal is chosen in Morphe Manager at patch time. Photos settings is Compose
+  (`SettingsActivityV2`), so adding a row there is a separate, larger change.
+- **Optional file override** `/sdcard/Android/data/com.google.android.apps.photos/files/removed_accounts.txt`
+  may not be writable/readable on newer Android without root; the patch-time list works regardless.
+- **Backup switch not implemented.** Removing the account that is currently uploading does not yet
+  switch backup to the next allowed account (the agreed behaviour was "switch to next, else off").
+- Changes require re-patching to take effect.
+
+## Key decisions
+
+- Pinned to Photos 8.2.1.1030128190 only; no compatibility guessing, because the user said they
+  will not update the app without asking first.
+- Fingerprints key on exact obfuscated class names **plus** the `getAccountsByType` instruction
+  shape. If the shape changes, the patch fails loudly instead of silently doing nothing.
+- Injection is register neutral: result array plus one dead local in, same array out, written to
+  the original result register. No `.locals` / `.registers` edit. Scratch `v0` in `Lbvwc;->b()`,
+  `v5` in `Lbrzc;->b(Object)` (coroutine state machine).
+- Filtering is fail-open: if no emails are listed, the original array is returned unchanged.
+- `Lbxem`/`Lbxen` (`getAccounts()` by index in the OAuth callback) are deliberately not patched —
+  filtering that array would shift the index and break authentication.
+- GmsCore/microG is not touched; the account stays signed in system-wide.

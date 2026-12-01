@@ -14,16 +14,16 @@
 - CI workflow `.github/workflows/gphotos.yml` builds the bundle with the workflow's built-in
   `GITHUB_TOKEN` (`packages: read`) — **no personal PAT is needed**.
 - The separate `gphotos-*` releases and workflow were deleted. The patch is now part of the main
-  bundle: workflow `.github/workflows/bundle-15.yml`, release **`bundle-15`**
+  bundle: workflow `.github/workflows/bundle-16.yml`, release **`bundle-16`**
   (`patches-1.0.0.mpp`, 570,318 bytes, verified to contain `AccountOptOutPatchKt` and
   `extensions/photos-account.mpe` alongside the Muse/Reddit patches). Root `patches-bundle.json`
-  now points to version 1.0.15 / `bundle-15`.
+  now points to version 1.0.16 / `bundle-16`.
 
 ## Next (exact next step)
 
 1. In Morphe Manager, refresh the repository source `aecym-builds/aecym-patches`, then select
    Google Photos 8.2.1 and tick **Account opt-out**. Alternatively download
-   `patches-1.0.0.mpp` from the `bundle-15` release.
+   `patches-1.0.0.mpp` from the `bundle-16` release.
 2. In Morphe Manager: load the Google Photos `8.2.1.1030128190` (versionCode `52721946`) APK,
    tick **Account opt-out**, type the emails to remove separated by commas, patch, sign, install.
 3. Check: removed emails do not appear in the account picker / Back up & sync; microG still lists
@@ -38,8 +38,8 @@ gh workflow run bundle-15.yml
 # -> patches/build/libs/patches.mpp
 ```
 
-In GitHub Actions: push to `main` touching `photos-source/**` or `.github/workflows/bundle-15.yml`,
-or run `Build Aecym Patches 15` manually. It republishes `bundle-15` and commits the updated
+In GitHub Actions: push to `main` touching `photos-source/**` or `.github/workflows/bundle-16.yml`,
+or run `Build Aecym Patches 16` manually. It republishes `bundle-15` and commits the updated
 `patches-bundle.json`.
 
 ## Blockers / unknowns
@@ -52,6 +52,17 @@ or run `Build Aecym Patches 15` manually. It republishes `bundle-15` and commits
 - **Backup switch not implemented.** Removing the account that is currently uploading does not yet
   switch backup to the next allowed account (the agreed behaviour was "switch to next, else off").
 - Changes require re-patching to take effect.
+
+## Multi-source compatibility (Loki Patches)
+
+- Verified Loki Patches (`lokesh-sparrow/loki-patches`) also targets Photos 8.2.1.1030128190.
+  Its Photos patches touch the account menu, the `NEXUS_PRELOAD` feature predicate and GmsCore
+  sign-in; none touch the two account-list methods this patch edits.
+- This patch's extension resource is `extensions/photos-account.mpe` (Loki uses
+  `extensions/extension.mpe`), so merging both bundles does not collide.
+- Removed the `ApkFileType.APK` restriction so the patch is offered for both APK and APKM sources.
+- In Morphe Manager: enable Expert mode, select patches from each source tab, confirm the
+  multi-source warning.
 
 ## Key decisions
 

@@ -1,0 +1,59 @@
+name: Build Aecym Patches 17 test
+on:
+  push:
+    branches:
+      - fix-photos-icon
+    paths:
+      - '.github/workflows/bundle-17-test.yml'
+permissions:
+  contents: write
+  packages: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Apply the Photos icon colour fix in the runner copy only
+        run: |
+          F=photos-source/kotlin/app/aecym/patches/shared/Constants.kt
+          grep -n 'appIconColor' $F
+          sed -i 's/0xFF4285F4\.toInt()/0x4285F4/' $F
+          grep -n 'appIconColor' $F
+          grep -q 'appIconColor = 0x4285F4,' $F
+      - name: Run the bundle-16 build steps unchanged, without its publish step
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pip install pyyaml >/dev/null
+          python3 - <<'PY'
+          import yaml, subprocess, os
+          steps = yaml.safe_load(open('.github/workflows/bundle-16.yml'))['jobs']['build']['steps']
+          for s in steps:
+              if 'run' not in s or s['name'].startswith('Publish release'):
+                  continue
+              print('=== STEP:', s['name'], flush=True)
+              cwd = s.get('working-directory')
+              subprocess.run(['bash', '-eo', 'pipefail', '-c', s['run']], check=True, cwd=cwd)
+          PY
+      - name: Load the bundle with Morphe's own tool
+        run: |
+          cp build-source/muse-glass-navbar/patches/build/libs/*.mpp /tmp/patches-1.0.0.mpp
+          curl -sSL -o /tmp/cli.jar https://github.com/MorpheApp/morphe-desktop/releases/download/v2.6.0-dev.1/morphe-desktop-2.6.0-dev.1-all.jar
+          java -jar /tmp/cli.jar list-patches --patches=/tmp/patches-1.0.0.mpp | tee /tmp/list.txt
+          grep -q 'Account opt-out' /tmp/list.txt
+          grep -c '^Name:' /tmp/list.txt
+      - name: Publish test prerelease only
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view bundle-17-test >/dev/null 2>&1; then
+            gh release upload bundle-17-test /tmp/patches-1.0.0.mpp --clobber
+          else
+            gh release create bundle-17-test /tmp/patches-1.0.0.mpp --prerelease --title "Aecym Patches 17 (test)" --notes "Test build. bundle-16 plus a fix for the Google Photos patch icon colour, which stopped Morphe from loading any patches. Does not change the live source or patches-bundle.json."
+          fi

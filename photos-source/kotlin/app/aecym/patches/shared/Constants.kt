@@ -1,6 +1,5 @@
 package app.aecym.patches.shared
 
-import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 
@@ -16,7 +15,6 @@ object Constants {
     val COMPATIBILITY_GOOGLE_PHOTOS = Compatibility(
         name = "Google Photos",
         packageName = "com.google.android.apps.photos",
-        apkFileType = ApkFileType.APK,
         // Google blue, only used as the tile colour in Morphe Manager.
         appIconColor = 0xFF4285F4.toInt(),
         targets = listOf(

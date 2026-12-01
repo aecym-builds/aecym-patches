@@ -44,7 +44,7 @@ val accountOptOutPatch = patch(
 ) {
     compatibleWith(Constants.COMPATIBILITY_GOOGLE_PHOTOS)
 
-    extendWith("extensions/extension.mpe")
+    extendWith("extensions/photos-account.mpe")
 
     val removedAccountsOption = stringOption(
         key = "removedAccounts",

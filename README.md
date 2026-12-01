@@ -74,8 +74,7 @@ patcher itself has not been run on it.
 
 ## Google Photos — account opt-out
 
-Morphe bundle in `gphotos-account-optout/`, built by the `Build Google Photos account opt-out`
-workflow and published as a `gphotos-<run>` pre-release.
+Included in **Aecym Patches 15** and later (see `patches-bundle.json`). Source: `photos-source/`.
 
 Target: Google Photos `8.2.1.1030128190` (versionCode `52721946`) only.
 
@@ -85,4 +84,4 @@ account picker and backup screen, while staying signed in to microG and to every
 
 Two `AccountManager.getAccountsByType("com.google")` call sites are filtered inside the app process.
 The removal is fail-open: if no account matches, nothing is removed. Analysis:
-[gphotos-account-optout/docs/REVERSE-ENGINEERING.md](gphotos-account-optout/docs/REVERSE-ENGINEERING.md).
+[docs/REVERSE-ENGINEERING.md](docs/REVERSE-ENGINEERING.md).

@@ -71,19 +71,3 @@ the official Morphe Reddit patches.
 
 Not device-tested. Every fingerprint anchor was checked against the 2026.47.0 APK's code, but the
 patcher itself has not been run on it.
-
-## Using this with Loki Patches or other sources
-
-Morphe Manager can apply patches from several sources in one run. Enable **Expert mode**, then on the
-Google Photos patch screen switch between the source tabs and tick what you need from each:
-**Account opt-out** here, **Unlimited backup (Pixel XL)** and the Loki menu from
-`lokesh-sparrow/loki-patches`. Confirm Morphe's multi-source warning.
-
-They target the same Photos build (8.2.1.1030128190) and touch different code: this patch changes
-only the two `getAccountsByType("com.google")` account lists, Loki changes the device-feature check,
-the account menu and GmsCore sign-in. The extension resources are named differently
-(`photos-account.mpe` here, `extension.mpe` in Loki), so they merge independently.
-
-This patch has no APK-file-type restriction, so it appears for both a plain APK and an APKM source.
-The 8.2.1 version gate is intentionally kept: on another Photos version the patch would fail instead
-of silently doing nothing.

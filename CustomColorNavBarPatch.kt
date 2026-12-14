@@ -142,10 +142,18 @@ val museCustomColorNavBar = patch(
         """)
         helperClass.methods.add(tinted)
 
+        // Move correctly-typed values into three low registers (35c is nibble-only):
+        // v0 = Composer (p7), v3 = Modifier, v10 = AuraTheme.INSTANCE.
+        // The original A03 call is gone, so these three registers are dead at this point.
+        nav.addInstructions(invokeIndex, """
+            move-object/from16 v0, p7
+            move-object/from16 v3, v$modifierRegister
+            sget-object v10, $CUSTOMCOLOR_THEME->INSTANCE:$CUSTOMCOLOR_THEME
+        """)
         nav.replaceInstruction(
-            invokeIndex,
+            invokeIndex + 3,
             BuilderInstruction35c(
-                Opcode.INVOKE_STATIC, 3, modifierRegister, 0, 0, 0, 0,
+                Opcode.INVOKE_STATIC, 3, 0, 3, 10, 0, 0,
                 ImmutableMethodReference(CUSTOMCOLOR_HELPER, CUSTOMCOLOR_CLONE,
                     listOf(CUSTOMCOLOR_SCOPE, CUSTOMCOLOR_MODIFIER, CUSTOMCOLOR_THEME), CUSTOMCOLOR_MODIFIER),
             ),

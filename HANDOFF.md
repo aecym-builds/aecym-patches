@@ -20,6 +20,11 @@
 - Verified statically and by applying both patches to the 20.0.0.10.143 APK with
   Morphe Desktop. A signed APK was produced locally at
   `output/Muse-20.0.0.10.143-aecym-patched.apk` (aibridge.jks). Not device-tested.
+- Fix after first build: the clone call originally passed wrong-typed registers into
+  params typed `LX/6e6;`/`AuraTheme`, which DEX verification would reject at app
+  startup. The nav now moves `p7` (Composer), the real Modifier and
+  `AuraTheme.INSTANCE` into low registers v0/v3/v10 before the 35c call. Both the
+  released .mpp and the delivered APK contain this fix.
 
 ## Done
 

@@ -1,5 +1,26 @@
 # Handoff — Aecym Patches
 
+## Latest: Muse 20.0.0.10.143 / bundle-18 (2026-12-14)
+
+- Both Muse patches were ported to Muse 20.0.0.10.143 and published as `bundle-18`
+  (`patches-1.0.0.mpp`, `patches-bundle.json` version 1.0.18).
+- Account switcher: gate class `AuraRetainedAccountLoginGate` and all four `Z` methods are
+  unchanged in v20. The Settings-row extension dex was rebuilt from
+  `account-menu-slot.smali` with v20 symbols (`LX/005;->A1D`, `LX/GW4`, `LX/KBq`,
+  `LX/6Fz`, `LX/6G0`, `LX/6e6`); injected helper changed from `LX/007;.A1F` to
+  `LX/005;.A1D`.
+- Floating bottom bar: v20 uses a new obfuscation dictionary and the v17 background
+  helper `LX/07H;.A0D` was inlined. The port clones `LX/3fX;.A02` and replaces the
+  inlined `LX/1fd;.A03` call. See `docs/MUSE-20-REVERSE-ENGINEERING.md` for the full
+  symbol map and the FIXME list (gesture layer is unverified and self-disables at
+  runtime if reflection fails; the custom-colour bar still applies).
+- Build environment: the Gradle project now pins Morphe plugin 2.3.0 / patcher 2.9.0
+  (was 2.1.1/2.5.0, unavailable locally). `muse-20-source.zip` is the reproducible
+  source used by `.github/workflows/bundle-18.yml`.
+- Verified statically and by applying both patches to the 20.0.0.10.143 APK with
+  Morphe Desktop. A signed APK was produced locally at
+  `output/Muse-20.0.0.10.143-aecym-patched.apk` (aibridge.jks). Not device-tested.
+
 ## Done
 
 - Repo `aecym-builds/aecym-patches` is reachable again (the earlier 404 was a typo in the owner

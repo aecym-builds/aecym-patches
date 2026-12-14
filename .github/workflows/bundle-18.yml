@@ -1,0 +1,67 @@
+name: Build Aecym Patches 18 (Muse 20.0.0.10.143)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bundle-18.yml'
+      - 'muse-20-source.zip'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Extract source project
+        run: unzip -q muse-20-source.zip -d build-source
+      - name: Build Android-compatible bundle
+        working-directory: build-source/muse-glass-navbar
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :patches:buildAndroid --no-daemon --stacktrace
+      - name: Verify bundle exists
+        run: |
+          find build-source/muse-glass-navbar/patches/build/libs -name '*.mpp' -type f -print
+          test "$(find build-source/muse-glass-navbar/patches/build/libs -name '*.mpp' -type f | wc -l)" -eq 1
+      - name: Verify both Muse patches are in the bundle
+        run: |
+          M=$(find build-source/muse-glass-navbar/patches/build/libs -name '*.mpp' -type f)
+          unzip -l "$M" | awk '{print $4}' > mpp-list.txt
+          grep -q 'AccountSwitcherPatchKt' mpp-list.txt
+          grep -q 'CustomColorNavBarPatchKt' mpp-list.txt
+          grep -q 'account-menu-slot.mpe' mpp-list.txt
+          grep -q 'moving-lens.mpe' mpp-list.txt
+      - name: Publish release and point the existing source at it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp build-source/muse-glass-navbar/patches/build/libs/*.mpp /tmp/patches-1.0.0.mpp
+          if gh release view bundle-18 >/dev/null 2>&1; then
+            gh release upload bundle-18 /tmp/patches-1.0.0.mpp --clobber
+          else
+            gh release create bundle-18 /tmp/patches-1.0.0.mpp --title "Aecym Patches 18" --notes "Muse 20.0.0.10.143: account switcher and floating bottom bar, ported and statically verified. No APK included. Not device-tested."
+          fi
+          python3 - <<'PY'
+          import json, datetime
+          d = {
+              "version": "1.0.18",
+              "download_url": "https://github.com/aecym-builds/aecym-patches/releases/download/bundle-18/patches-1.0.0.mpp",
+              "created_at": datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S'),
+              "description": "Aecym Patches: Muse account switcher and floating bottom bar for Muse 20.0.0.10.143. No true backdrop blur.",
+              "page_url": "https://github.com/aecym-builds/aecym-patches/releases/tag/bundle-18",
+          }
+          open('patches-bundle.json', 'w').write(json.dumps(d, indent=1) + '\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add patches-bundle.json
+          git commit -m "Publish Aecym Patches 18 for Muse 20.0.0.10.143" || true
+          git push origin HEAD:main

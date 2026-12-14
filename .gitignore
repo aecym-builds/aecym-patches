@@ -1,1 +1,7 @@
 dist*/
+build-source/
+lens-classes/
+lens-dex/
+lens-jar/
+moving-lens.jar
+output/

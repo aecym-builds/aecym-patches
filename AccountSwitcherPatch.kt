@@ -36,7 +36,7 @@ val museAccountSwitcher = patch(
         "account parked on this device and tapping one switches to it without logging out first, and the " +
         "same menu is added to the Accounts card in Settings. Add account from either menu to park another " +
         "login. Client-side only: if Meta's server rejects the stored-token exchange, the switch fails and " +
-        "the current session is kept.",
+        "the current session is kept. Statically verified against Muse 20.0.0.10.143; not yet device-tested.",
     default = true,
 ) {
     // Small composable that renders the app's own account menu; added to Settings below.
@@ -48,7 +48,7 @@ val museAccountSwitcher = patch(
             packageName = "com.facebook.aura",
             apkFileType = ApkFileType.APK,
             appIconColor = 0x2563EB,
-            targets = listOf(AppTarget(version = "18.0.0.8.161")),
+            targets = listOf(AppTarget(version = "20.0.0.10.143")),
         ),
     )
 
@@ -92,7 +92,7 @@ val museAccountSwitcher = patch(
                 new-instance v1, Lapp/aecym/muse/AccountMenuSlot;
                 invoke-direct {v1}, Lapp/aecym/muse/AccountMenuSlot;-><init>()V
                 const v0, -0x1d3cc02e
-                invoke-static {p1, v1, v0}, LX/007;->A1F(Lcom/facebook/aura/ui/HatchSectionScope;Ljava/lang/Object;I)V
+                invoke-static {p1, v1, v0}, LX/005;->A1D(Lcom/facebook/aura/ui/HatchSectionScope;Ljava/lang/Object;I)V
             """,
         )
     }

@@ -3,6 +3,13 @@
 Two patches for Muse from Meta (`com.facebook.aura`). Morphe only offers the ones that match the
 APK version you loaded, so one bundle covers both.
 
+## Muse 20.0.0.10.143 (bundle-18)
+
+Both patches are ported to Muse 20.0.0.10.143. The account switcher keeps the same gate methods and
+uses the v20 Settings `HatchSectionScope` helper; the floating bottom bar's obfuscated symbol map was
+re-derived from the 20.0.0.10.143 APK. Neither patch has been device-tested on 20.0.0.10.143 —
+back up app data before use. For older builds use bundle-17 (17.1/18.0) or bundle-7 (17.0).
+
 ## Account switcher — Muse 18.0.0.8.161
 
 Muse already contains a full multi-account implementation: parked credentials, an account list and a

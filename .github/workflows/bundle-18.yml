@@ -31,14 +31,13 @@ jobs:
         run: |
           find build-source/muse-glass-navbar/patches/build/libs -name '*.mpp' -type f -print
           test "$(find build-source/muse-glass-navbar/patches/build/libs -name '*.mpp' -type f | wc -l)" -eq 1
-      - name: Verify both Muse patches are in the bundle
+      - name: Verify account switcher is the only Muse patch in the bundle
         run: |
           M=$(find build-source/muse-glass-navbar/patches/build/libs -name '*.mpp' -type f)
           unzip -l "$M" | awk '{print $4}' > mpp-list.txt
           grep -q 'AccountSwitcherPatchKt' mpp-list.txt
-          grep -q 'CustomColorNavBarPatchKt' mpp-list.txt
           grep -q 'account-menu-slot.mpe' mpp-list.txt
-          grep -q 'moving-lens.mpe' mpp-list.txt
+          if grep -q 'NavBarPatchKt\|moving-lens.mpe' mpp-list.txt; then echo "Glass bar must not be bundled"; exit 1; fi
       - name: Publish release and point the existing source at it
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

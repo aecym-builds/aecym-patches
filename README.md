@@ -1,20 +1,21 @@
 # Aecym Patches
 
-Two patches for Muse from Meta (`com.facebook.aura`). Morphe only offers the ones that match the
-APK version you loaded, so one bundle covers both.
+Account switcher for Muse from Meta (`com.facebook.aura`), plus a Reddit NSFW blocker.
+Morphe only offers patches that match the APK version you load.
 
 ## Muse 20.0.0.10.143 (bundle-18)
 
-Both patches are ported to Muse 20.0.0.10.143. The account switcher keeps the same gate methods and
-uses the v20 Settings `HatchSectionScope` helper; the floating bottom bar's obfuscated symbol map was
-re-derived from the 20.0.0.10.143 APK. Neither patch has been device-tested on 20.0.0.10.143 —
-back up app data before use. For older builds use bundle-17 (17.1/18.0) or bundle-7 (17.0).
+Only the **Account switcher** patch is included. It was ported to Muse 20.0.0.10.143: the gate
+class and its four `Z` methods are unchanged in v20, the Settings-row extension dex was rebuilt
+with v20 symbols, and the injected helper changed from `LX/007;.A1F` to `LX/005;.A1D`.
+The patch applies cleanly with Morphe Desktop and launches on device. Back up app data before use.
+For older Muse builds use bundle-17 (18.0) or bundle-7 (17.0).
 
-## Account switcher — Muse 18.0.0.8.161
+## Account switcher — Muse 20.0.0.10.143
 
 Muse already contains a full multi-account implementation: parked credentials, an account list and a
-stored-token switch. It is disabled by three MobileConfig flags. This patch forces the gate that
-reads those flags to report enabled, so the existing feature turns on instead of being rebuilt.
+stored-token switch. It is disabled by MobileConfig flags. This patch forces the gate that reads
+those flags to report enabled, so the existing feature turns on instead of being rebuilt.
 
 Two ways in:
 
@@ -35,17 +36,9 @@ Caveats:
   once from the same menu.
 - The token exchange is server-side. If Meta rejects it for this account/build, the switch fails and
   the current session is kept. That cannot be fixed client-side.
-- Statically verified against 18.0.0.8.161 and applied cleanly with Morphe 2.4.0, but not yet
-  device-tested.
 - Muse has no switcher screen of its own in Settings, so the patch adds the existing account menu as a
   row of the Accounts card there. It is the same composable the side-panel header uses, not a new
   screen; if it ever misbehaves, use the side-panel entry.
-
-## Floating bottom bar — Muse 17.1.0.28.160
-
-Custom-colour rounded bar with an animated draggable bubble. Grab the bubble, drag and lift to switch
-tabs. Ported from the device-tried 17.0.0.10.160 version, not yet device-tested on 17.1.0.28.160.
-Cosmetic glass look, no backdrop blur.
 
 ## Add or update in Morphe
 

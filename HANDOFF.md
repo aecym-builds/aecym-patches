@@ -2,29 +2,18 @@
 
 ## Latest: Muse 20.0.0.10.143 / bundle-18 (2026-12-14)
 
-- Both Muse patches were ported to Muse 20.0.0.10.143 and published as `bundle-18`
-  (`patches-1.0.0.mpp`, `patches-bundle.json` version 1.0.18).
+- Only the **Account switcher** patch is included. The floating bottom bar was dropped:
+  its v20 port crashes Muse on launch, so it is no longer built or shipped.
 - Account switcher: gate class `AuraRetainedAccountLoginGate` and all four `Z` methods are
   unchanged in v20. The Settings-row extension dex was rebuilt from
   `account-menu-slot.smali` with v20 symbols (`LX/005;->A1D`, `LX/GW4`, `LX/KBq`,
   `LX/6Fz`, `LX/6G0`, `LX/6e6`); injected helper changed from `LX/007;.A1F` to
   `LX/005;.A1D`.
-- Floating bottom bar: v20 uses a new obfuscation dictionary and the v17 background
-  helper `LX/07H;.A0D` was inlined. The port clones `LX/3fX;.A02` and replaces the
-  inlined `LX/1fd;.A03` call. See `docs/MUSE-20-REVERSE-ENGINEERING.md` for the full
-  symbol map and the FIXME list (gesture layer is unverified and self-disables at
-  runtime if reflection fails; the custom-colour bar still applies).
-- Build environment: the Gradle project now pins Morphe plugin 2.3.0 / patcher 2.9.0
-  (was 2.1.1/2.5.0, unavailable locally). `muse-20-source.zip` is the reproducible
-  source used by `.github/workflows/bundle-18.yml`.
-- Verified statically and by applying both patches to the 20.0.0.10.143 APK with
-  Morphe Desktop. A signed APK was produced locally at
-  `output/Muse-20.0.0.10.143-aecym-patched.apk` (aibridge.jks). Not device-tested.
-- Fix after first build: the clone call originally passed wrong-typed registers into
-  params typed `LX/6e6;`/`AuraTheme`, which DEX verification would reject at app
-  startup. The nav now moves `p7` (Composer), the real Modifier and
-  `AuraTheme.INSTANCE` into low registers v0/v3/v10 before the 35c call. Both the
-  released .mpp and the delivered APK contain this fix.
+- Build environment: the Gradle project pins Morphe plugin 2.3.0 / patcher 2.9.0.
+  `muse-20-source.zip` is the reproducible source used by `.github/workflows/bundle-18.yml`;
+  it contains only `AccountSwitcherPatch.kt` and `account-menu-slot.mpe`.
+- User confirmed the account-only APK launches on device. The delivered APK is
+  `output/Muse-20.0.0.10.143-account-switcher.apk` (aibridge.jks).
 
 ## Done
 
